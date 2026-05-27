@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Reward</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    background: transparent;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---- Variant switcher ---- */
+  .switcher {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 4px;
+    background: rgba(0,0,0,0.08);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 5px;
+    border-radius: 999px;
+    border: 1px solid rgba(0,0,0,0.12);
+    z-index: 10;
+  }
+  .switcher button {
+    background: transparent;
+    color: #1A1A1A;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  body[data-variant="2"] .switcher { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.15); }
+  body[data-variant="2"] .switcher button { color: #fff; }
+  @media (min-width: 768px) {
+    .switcher { gap: 6px; padding: 6px; }
+    .switcher button { padding: 8px 16px; font-size: 13px; }
+  }
+  .switcher button:hover { background: rgba(0,0,0,0.06); }
+  body[data-variant="2"] .switcher button:hover { background: rgba(255,255,255,0.08); }
+  .switcher button.active { background: #1A1A1A; color: #fff; }
+  body[data-variant="2"] .switcher button.active { background: rgba(255,255,255,0.9); color: #0A0A0A; }
+
+  /* ---- Layout ---- */
+  .stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 24px 16px;
+  }
+
+  /* ---- Glassmorphism card ---- */
+  .sheet {
+    width: 100%;
+    max-width: 340px;
+    border-radius: 22px;
+    overflow: hidden;
+    animation: sheetIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, 0.2),
+      0 1px 0 rgba(255, 255, 255, 0.6) inset;
+    color: #1A1A1A;
+  }
+  @keyframes sheetIn {
+    from { opacity: 0; transform: scale(0.92) translateY(10px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  body[data-variant="2"] .sheet {
+    background: rgba(10, 10, 15, 0.45);
+    border: 1px solid rgba(163, 230, 53, 0.2);
+    box-shadow:
+      0 30px 80px rgba(163, 230, 53, 0.08),
+      0 1px 0 rgba(163, 230, 53, 0.1) inset;
+    color: #FAFAFA;
+  }
+
+  body[data-variant="3"] .sheet {
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    box-shadow:
+      0 30px 80px rgba(6, 182, 212, 0.15),
+      0 1px 0 rgba(255, 255, 255, 0.25) inset;
+    color: #1A1A1A;
+  }
+
+  .sheet-top {
+    padding: 28px 24px 20px;
+    text-align: center;
+  }
+
+  .icon {
+    width: 36px;
+    height: 36px;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
+    opacity: 0.9;
+  }
+  .icon svg { width: 100%; height: 100%; stroke: currentColor; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+  .sheet h1 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.005em;
+    margin-bottom: 10px;
+    color: inherit;
+  }
+
+  .sheet p {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: rgba(30, 30, 30, 0.65);
+    max-width: 260px;
+    margin: 0 auto;
+  }
+  body[data-variant="2"] .sheet p { color: rgba(250, 250, 250, 0.6); }
+  body[data-variant="3"] .sheet p { color: rgba(30, 30, 30, 0.65); }
+
+  /* ---- Stacked action rows with dividers ---- */
+  .actions {
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+  }
+  body[data-variant="2"] .actions { border-top-color: rgba(163, 230, 53, 0.15); }
+  body[data-variant="3"] .actions { border-top-color: rgba(0, 0, 0, 0.1); }
+
+  .action {
+    display: block;
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 16px 20px;
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    color: inherit;
+    transition: background 0.15s ease;
+  }
+  .action + .action { border-top: 1px solid rgba(0, 0, 0, 0.1); }
+  body[data-variant="2"] .action + .action { border-top-color: rgba(163, 230, 53, 0.15); }
+  .action:hover { background: rgba(0, 0, 0, 0.05); }
+  body[data-variant="2"] .action:hover { background: rgba(163, 230, 53, 0.06); }
+
+  /* ---- Primary action ---- */
+  .action.primary {
+    position: relative;
+    overflow: hidden;
+    color: #FF8A87;
+    animation: primaryPulse 1.8s ease-in-out infinite;
+  }
+  .action.primary::before {
+    content: "";
+    position: absolute;
+    top: 0; left: -75%;
+    width: 50%; height: 100%;
+    background: linear-gradient(120deg, transparent 0%, rgba(255, 94, 91, 0.2) 50%, transparent 100%);
+    transform: skewX(-20deg);
+    animation: shimmer 2.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  body[data-variant="2"] .action.primary { color: #A3E635; }
+  body[data-variant="2"] .action.primary::before {
+    background: linear-gradient(120deg, transparent 0%, rgba(163,230,53,0.2) 50%, transparent 100%);
+  }
+  body[data-variant="3"] .action.primary {
+    color: transparent;
+    background: linear-gradient(135deg, #22C55E 0%, #06B6D4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  body[data-variant="3"] .action.primary::before {
+    background: linear-gradient(120deg, transparent 0%, rgba(6, 182, 212, 0.2) 50%, transparent 100%);
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+  }
+  @keyframes primaryPulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.015); }
+  }
+  @keyframes shimmer {
+    0%   { left: -75%; }
+    60%  { left: 125%; }
+    100% { left: 125%; }
+  }
+
+  /* ---- Rewards counter ---- */
+  .rewards-info {
+    margin-top: 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(20, 20, 20, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .rewards-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #22C55E;
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
+    animation: dotPulse 1.6s ease-out infinite;
+    flex-shrink: 0;
+  }
+  @keyframes dotPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6); }
+    70%  { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+  }
+  .rewards-count { font-weight: 700; }
+  body[data-variant="1"] .rewards-count { color: #FF5E5B; }
+  body[data-variant="2"] .rewards-count { color: #A3E635; }
+  body[data-variant="2"] .rewards-info { color: rgba(255,255,255,0.7); }
+  body[data-variant="3"] .rewards-count { color: #06B6D4; }
+
+  .wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 340px;
+  }
+</style>
+</head>
+<body data-variant="1">
+  <nav class="switcher" role="tablist" aria-label="Design variants">
+    <button data-v="1" class="active" type="button">Coral</button>
+    <button data-v="2" type="button">Dark</button>
+    <button data-v="3" type="button">Gradient</button>
+  </nav>
+
+  <div class="stage">
+    <div class="wrap">
+      <div class="sheet" role="dialog" aria-labelledby="title">
+        <div class="sheet-top">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="6" width="18" height="14" rx="2"/>
+              <path d="M3 8l9 6 9-6"/>
+            </svg>
+          </div>
+          <h1 id="title">Your reward:</h1>
+          <p>You have spent a lot of time on the platform, and now you can receive rewards for every video you watch.</p>
+          <div class="rewards-info" aria-live="polite" style="margin-top:14px;">
+            <span class="rewards-dot" aria-hidden="true"></span>
+            <span><span class="rewards-count" id="rewardsCount">1,860</span> rewards have been delivered today.</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="action primary" id="ctaButton" type="button">Claim reward</button>
+          <button class="action" type="button">Later</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll('.switcher button');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.body.dataset.variant = btn.dataset.v;
+        buttons.forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    function playNotificationSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const tone = (freq, start, duration, peak = 0.18) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.0001, now + start);
+          gain.gain.exponentialRampToValueAtTime(peak, now + start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + start + duration);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now + start);
+          osc.stop(now + start + duration + 0.05);
+        };
+        tone(880, 0, 0.35);
+        tone(1318.5, 0.12, 0.45);
+      } catch (e) { /* ignore */ }
+    }
+
+    let soundPlayed = false;
+    const tryPlay = () => { if (!soundPlayed) { soundPlayed = true; playNotificationSound(); } };
+    window.addEventListener('load', () => setTimeout(tryPlay, 250));
+    ['click','keydown','touchstart'].forEach(evt =>
+      window.addEventListener(evt, () => { soundPlayed = false; tryPlay(); }, { once: true })
+    );
+
+    (function liveCounter() {
+      const el = document.getElementById('rewardsCount');
+      let n = 1857;
+      const fmt = v => v.toLocaleString('en-US');
+      setInterval(() => {
+        n += Math.floor(Math.random() * 3) + 1;
+        el.textContent = fmt(n);
+      }, 4500);
+    })();
+
+    document.getElementById('ctaButton').addEventListener('click', () => playNotificationSound());
+  </script>
+</body>
+</html>
